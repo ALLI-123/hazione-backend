@@ -1,0 +1,57 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Hazione - Messages</title>
+<style>
+  body{font-family:Arial,Helvetica,sans-serif;background:#f7fafc;color:#0f172a;padding:24px}
+  .top{display:flex;justify-content:space-between;align-items:center}
+  table{width:100%;border-collapse:collapse;margin-top:12px}
+  th,td{padding:10px;border-bottom:1px solid #e6eef9;text-align:left}
+  .btn{padding:8px 10px;border-radius:8px;border:0;background:#007FFF;color:#fff;cursor:pointer}
+  .danger{background:#ff5a5f}
+  .muted{color:#6b7280}
+</style>
+</head>
+<body>
+  <div class="top">
+    <h2>Messages</h2>
+    <form method="POST" action="/admin/logout"><button class="btn">Logout</button></form>
+  </div>
+  <div id="count" class="muted"></div>
+  <table id="tbl">
+    <thead><tr><th>When</th><th>Name</th><th>Email</th><th>Service</th><th>Message</th><th></th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+<script>
+async function load(){
+  const res = await fetch('/api/admin/messages');
+  if(!res.ok){ alert('Failed to load'); return; }
+  const j = await res.json();
+  const tbody = document.querySelector('#tbl tbody');
+  tbody.innerHTML = '';
+  document.getElementById('count').textContent = j.messages.length + ' message(s)';
+  j.messages.forEach(m => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${new Date(m.createdAt).toLocaleString()}</td>
+      <td>${m.name}</td><td>${m.email}</td><td>${m.service || ''}</td>
+      <td style="max-width:320px;white-space:pre-wrap">${m.message}</td>
+      <td><button class="btn danger" onclick="del('${m._id}', this)">Delete</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+async function del(id, btn){
+  if(!confirm('Delete this message?')) return;
+  btn.disabled = true;
+  const res = await fetch('/api/admin/messages/' + id, { method: 'DELETE' });
+  if(res.ok) load(); else { alert('Failed'); btn.disabled=false; }
+}
+
+load();
+</script>
+</body>
+</html>
